@@ -1,4 +1,4 @@
-﻿#include "Master.h"
+﻿#include <ModbusApi.h>
 #include <iostream>
 #include <iomanip> 
 
@@ -8,38 +8,43 @@ int main()
 
     try
     {
-        Master master("COM7", 9600);
-
+        ModbusMasterHandle* master = modbus_create();
+        modbus_open(master, "COM7", 9600);
+        
         std::cout << "Успешное подключение к COM7" << std::endl;
 
         std::cout << "Отправка запроса на чтение датчика температуры..." << std::endl;
         
-        auto timeData = master.ReadHoldingRegisters(1, 2, 2);
-        uint32_t rawTime = (static_cast<uint32_t>(timeData[1]) << 16) | timeData[0];
+        uint16_t outRegisters[2] = {0};
+        modbus_read_holding_registers(master, 1, 2, 2, outRegisters);
+        uint32_t rawTime = (static_cast<uint32_t>(outRegisters[1]) << 16) | outRegisters[0];
         std::cout << "\tСырое значение времени (Unix): " << rawTime << std::endl;
-
-        auto tempData = master.ReadHoldingRegisters(1, 0, 2);
-        uint32_t rawTemp = (static_cast<uint32_t>(tempData[1]) << 16) | tempData[0];
+        
+        modbus_read_holding_registers(master, 1, 0, 2, outRegisters);
+        uint32_t rawTemp = (static_cast<uint32_t>(outRegisters[1]) << 16) | outRegisters[0];
         int32_t temp = static_cast<int32_t>(rawTemp);
         std::cout << "\tПоказания температуры: " << temp << std::endl;
 
         std::cout << "Отправка запроса на чтение датчика масла..." << std::endl;
-        auto oilData = master.ReadHoldingRegisters(2, 0, 2);
-        uint32_t rawOil = (static_cast<uint32_t>(oilData[1]) << 16) | oilData[0];
+        modbus_read_holding_registers(master, 2, 0, 2, outRegisters);
+        uint32_t rawOil = (static_cast<uint32_t>(outRegisters[1]) << 16) | outRegisters[0];
         int32_t oil = static_cast<int32_t>(rawOil);
         std::cout << "\tПоказания датчика масла: " << oil << std::endl;
 
         std::cout << "Отправка запроса на чтение датчика мощности..." << std::endl;
-        auto powerData = master.ReadHoldingRegisters(3, 0, 2);
-        uint32_t rawPower = (static_cast<uint32_t>(powerData[1]) << 16) | powerData[0];
+        modbus_read_holding_registers(master, 3, 0, 2, outRegisters);
+        uint32_t rawPower = (static_cast<uint32_t>(outRegisters[1]) << 16) | outRegisters[0];
         int32_t power = static_cast<int32_t>(rawPower);
         std::cout << "\tПоказания датчика мощности: " << power << std::endl;
 
         std::cout << "Отправка запроса на чтение датчика мотора..." << std::endl;
-        auto motorData = master.ReadHoldingRegisters(4, 0, 2);
-        uint32_t rawMotor = (static_cast<uint32_t>(motorData[1]) << 16) | motorData[0];
+        modbus_read_holding_registers(master, 4, 0, 2, outRegisters);
+        uint32_t rawMotor = (static_cast<uint32_t>(outRegisters[1]) << 16) | outRegisters[0];
         int32_t motor = static_cast<int32_t>(rawMotor);
         std::cout << "\tПоказания датчика: " << motor << std::endl;
+
+        modbus_close(master);
+        modbus_destroy(master);
     }
     catch (const std::exception& e)
     {

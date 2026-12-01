@@ -2,6 +2,9 @@
 <Project>
   <ProjectOutputs>
     <ProjectOutput>
+      <FullPath>C:\Users\THUNDEROBOT\source\repos\ModBusEmulator\x64\Debug\ModbusDll.dll</FullPath>
+    </ProjectOutput>
+    <ProjectOutput>
       <FullPath>C:\Users\THUNDEROBOT\source\repos\ModBusEmulator\x64\Debug\ModBusEmulator.exe</FullPath>
     </ProjectOutput>
   </ProjectOutputs>
